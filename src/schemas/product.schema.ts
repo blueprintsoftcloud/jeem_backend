@@ -20,9 +20,10 @@ export const productAddSchema = z.object({
   metaDescription: z.string().max(160, "Meta description too long").trim().optional(),
   purchasePrice: z
     .union([z.string(), z.number()])
-    .transform((v) => parseFloat(String(v)))
-    .refine((v) => !isNaN(v) && v >= 0, "Purchase price must be a non-negative number")
-    .optional(),
+    .nullable()
+    .optional()
+    .transform((v) => (v === "" || v === null || v === undefined ? null : parseFloat(String(v))))
+    .refine((v) => v === null || (!isNaN(v) && v >= 0), "Purchase price must be a non-negative number"),
   price: z
     .union([z.string(), z.number()])
     .transform((v) => parseFloat(String(v)))
@@ -38,7 +39,7 @@ export const productAddSchema = z.object({
   sizes: z.any().optional(),
   discount: z
     .union([z.string(), z.number()])
-    .transform((v) => (v === "" ? 0 : parseFloat(String(v))))
+    .transform((v) => (v === "" || v === null || v === undefined ? 0 : parseFloat(String(v))))
     .refine((v) => !isNaN(v) && v >= 0 && v <= 100, "Discount must be between 0 and 100")
     .optional()
     .default(0),
@@ -58,9 +59,10 @@ export const productUpdateSchema = z.object({
   metaDescription: z.string().max(160, "Meta description too long").trim().optional(),
   purchasePrice: z
     .union([z.string(), z.number()])
-    .transform((v) => parseFloat(String(v)))
-    .refine((v) => !isNaN(v) && v >= 0, "Purchase price must be a non-negative number")
-    .optional(),
+    .nullable()
+    .optional()
+    .transform((v) => (v === "" || v === null || v === undefined ? null : parseFloat(String(v))))
+    .refine((v) => v === null || (!isNaN(v) && v >= 0), "Purchase price must be a non-negative number"),
   price: z
     .union([z.string(), z.number()])
     .transform((v) => parseFloat(String(v)))
@@ -75,7 +77,7 @@ export const productUpdateSchema = z.object({
   sizes: z.any().optional(),
   discount: z
     .union([z.string(), z.number()])
-    .transform((v) => (v === "" ? 0 : parseFloat(String(v))))
+    .transform((v) => (v === "" || v === null || v === undefined ? 0 : parseFloat(String(v))))
     .refine((v) => !isNaN(v) && v >= 0 && v <= 100, "Discount must be between 0 and 100")
     .optional(),
   // Same reasoning as productAddSchema's attributeValues above — both are

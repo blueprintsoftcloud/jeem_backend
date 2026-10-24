@@ -365,6 +365,16 @@ export const productUpdate = async (req: Request, res: Response) => {
       }
     }
 
+    let discountValue = existing.discount;
+    if (discountInput !== undefined) {
+      if (discountInput === null || discountInput === "") {
+        discountValue = 0;
+      } else {
+        const parsed = parseFloat(String(discountInput));
+        discountValue = isNaN(parsed) || parsed < 0 ? 0 : Math.min(parsed, 100);
+      }
+    }
+
     const updated = await prisma.product.update({
       where: { id },
       data: {
@@ -375,14 +385,14 @@ export const productUpdate = async (req: Request, res: Response) => {
         metaTitle: metaTitle !== undefined ? metaTitle : existing.metaTitle,
         metaDescription: metaDescription !== undefined ? metaDescription : existing.metaDescription,
         price: priceInput ? parseFloat(priceInput) : existing.price,
-        purchasePrice: purchasePriceInput !== undefined ? (purchasePriceInput !== null ? parseFloat(purchasePriceInput) : null) : existing.purchasePrice,
+        purchasePrice: purchasePriceInput !== undefined ? (purchasePriceInput !== null && purchasePriceInput !== "" ? parseFloat(String(purchasePriceInput)) : null) : existing.purchasePrice,
         categoryId: category ?? existing.categoryId,
         image: imageUrl,
         images: updatedImages,
         stock: stockOverride !== undefined ? parseInt(stockOverride) : existing.stock,
         stockQuantity: stockOverride !== undefined ? parseInt(stockOverride) : existing.stockQuantity,
         sizes: sizes ?? existing.sizes,
-        discount: discountInput !== undefined ? parseFloat(discountInput) : existing.discount,
+        discount: discountValue,
       },
       include: { category: { select: { id: true, name: true } } },
     });
