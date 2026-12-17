@@ -102,6 +102,8 @@ export interface ShippingConfig {
   sameStateFreeKmThreshold: number; // 10 km default
   sameStatePerKmRate: number;      // ₹5/km default
   noLocationFlatRate: number;      // ₹50 default
+  insideKeralaCharge: number;
+  outsideKeralaCharge: number;
   stateRates: Record<string, number>;
   /** Optional per-district/city override, nested under the state it belongs to —
    * e.g. { Kerala: { Ernakulam: 40, Kochi: 35 } }. When the customer's city matches
@@ -117,6 +119,8 @@ export const DEFAULT_SHIPPING_CONFIG: ShippingConfig = {
   sameStateFreeKmThreshold: 10,
   sameStatePerKmRate: 5,
   noLocationFlatRate: 50,
+  insideKeralaCharge: 50,
+  outsideKeralaCharge: 150,
   stateRates: { Kerala: 50 },
   districtRates: {},
   calculateShippingForCOD: true,
@@ -170,54 +174,23 @@ export const calculateShippingWithConfig = async (
   }
 
   const stateClean = (state || "").trim().toLowerCase();
-  const rates = config.stateRates || {};
-  const matchedKey = Object.keys(rates).find((k) => k.toLowerCase() === stateClean);
-  const baseRate = matchedKey ? rates[matchedKey] : 0;
-  const matchedStateName = matchedKey || state || "India";
+  const insideKeralaCharge = Number(config.insideKeralaCharge ?? config.noLocationFlatRate ?? 50);
+  const outsideKeralaCharge = Number(config.outsideKeralaCharge ?? 150);
 
-  // A configured district/city rate (nested under the matched state) wins over that
-  // state's flat rate — e.g. Kerala is ₹50 flat, but Ernakulam is ₹40.
-  // Search districtRates by state name directly (independent of whether stateRates has this state).
-  const districtRatesAll = config.districtRates || {};
-  const matchedDistrictStateKey = Object.keys(districtRatesAll).find(
-    (k) => k.toLowerCase() === stateClean
-  );
-  const districtMap = matchedDistrictStateKey ? districtRatesAll[matchedDistrictStateKey] : undefined;
-
-  const cityClean = (city || "").trim().toLowerCase();
-  let matchedDistrictKey: string | undefined;
-
-  if (districtMap) {
-    // 1. Exact match (case-insensitive)
-    matchedDistrictKey = Object.keys(districtMap).find(
-      (k) => k.toLowerCase().trim() === cityClean
-    );
-
-    // 2. Substring match (e.g. "Kollam City" vs "Kollam", or district in cityClean)
-    if (!matchedDistrictKey && cityClean) {
-      matchedDistrictKey = Object.keys(districtMap).find((k) => {
-        const kLower = k.toLowerCase().trim();
-        return cityClean.includes(kLower) || kLower.includes(cityClean);
-      });
-    }
-  }
-
-  if (matchedDistrictKey && districtMap) {
-    const districtRate = districtMap[matchedDistrictKey];
-    const displayState = matchedDistrictStateKey || matchedStateName;
+  if (stateClean === "kerala") {
     return {
-      shippingCharge: districtRate,
+      shippingCharge: insideKeralaCharge,
       distanceKm: 0,
-      type: "manual",
-      label: `${matchedDistrictKey}, ${displayState} district rate — ₹${districtRate} flat`,
+      type: "same_state_gps",
+      label: `Inside Kerala — ₹${insideKeralaCharge} flat`,
     };
   }
 
   return {
-    shippingCharge: baseRate,
+    shippingCharge: outsideKeralaCharge,
     distanceKm: 0,
-    type: "manual",
-    label: `${matchedStateName} base rate — ₹${baseRate} flat`,
+    type: "other_state",
+    label: `Outside Kerala — ₹${outsideKeralaCharge} flat`,
   };
 };
 

@@ -253,6 +253,8 @@ const SHIPPING_DEFAULTS: Record<string, string> = {
   SHIPPING_SAME_STATE_PER_KM: "5",
   SHIPPING_SAME_STATE_FREE_KM: "10",
   SHIPPING_NO_LOCATION_FLAT: "50",
+  SHIPPING_INSIDE_KERALA: "50",
+  SHIPPING_OUTSIDE_KERALA: "150",
   SHIPPING_STATE_RATES: JSON.stringify({ Kerala: 50 }),
   SHIPPING_DISTRICT_RATES: JSON.stringify({}),
   SHIPPING_CALCULATE_COD: "true",
@@ -294,6 +296,8 @@ export const getShippingConfig = async (req: Request, res: Response) => {
       sameStatePerKmRate: Number(map["SHIPPING_SAME_STATE_PER_KM"] ?? 5),
       sameStateFreeKmThreshold: Number(map["SHIPPING_SAME_STATE_FREE_KM"] ?? 10),
       noLocationFlatRate: Number(map["SHIPPING_NO_LOCATION_FLAT"] ?? 50),
+      insideKeralaCharge: Number(map["SHIPPING_INSIDE_KERALA"] ?? stateRates.Kerala ?? 50),
+      outsideKeralaCharge: Number(map["SHIPPING_OUTSIDE_KERALA"] ?? 150),
       stateRates,
       districtRates,
       calculateShippingForCOD: map["SHIPPING_CALCULATE_COD"] !== "false" && map["SHIPPING_CALCULATE_COD"] !== false,
@@ -313,6 +317,8 @@ export const updateShippingConfig = async (req: Request, res: Response) => {
       sameStatePerKmRate,
       sameStateFreeKmThreshold,
       noLocationFlatRate,
+      insideKeralaCharge,
+      outsideKeralaCharge,
       stateRates,
       districtRates,
       calculateShippingForCOD,
@@ -323,6 +329,8 @@ export const updateShippingConfig = async (req: Request, res: Response) => {
     if (sameStatePerKmRate !== undefined) entries["SHIPPING_SAME_STATE_PER_KM"] = String(Number(sameStatePerKmRate));
     if (sameStateFreeKmThreshold !== undefined) entries["SHIPPING_SAME_STATE_FREE_KM"] = String(Number(sameStateFreeKmThreshold));
     if (noLocationFlatRate !== undefined) entries["SHIPPING_NO_LOCATION_FLAT"] = String(Number(noLocationFlatRate));
+    if (insideKeralaCharge !== undefined) entries["SHIPPING_INSIDE_KERALA"] = String(Number(insideKeralaCharge));
+    if (outsideKeralaCharge !== undefined) entries["SHIPPING_OUTSIDE_KERALA"] = String(Number(outsideKeralaCharge));
     if (stateRates !== undefined) {
       entries["SHIPPING_STATE_RATES"] = typeof stateRates === "string" ? stateRates : JSON.stringify(stateRates);
     }
